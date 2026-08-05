@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio de Datos · Movilidad Cuenca — Unidad 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F3EF; --paper2:#FBFCFA; --ink:#12233F; --ink2:#1E3A63;
+  --carmine:#C8102E; --mint:#5CA588; --mint-soft:#DCEDE5;
+  --amber:#D9922F; --amber-soft:#F6E7CE; --sky:#5C93C7; --sky-soft:#DCE9F4;
+  --line:#D5D8CF; --line2:#C3C7BC; --muted:#5A6472; --muted2:#8A93A0;
+  --shadow:0 1px 0 rgba(18,35,63,.04), 0 8px 24px -16px rgba(18,35,63,.25);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;}
+.mono{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;}
+h1,h2,h3,.disp{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--carmine);font-weight:500;}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;}
+a{color:var(--ink2)}
+
+/* ---------- HEADER ---------- */
+header.top{border-bottom:1px solid var(--line);background:var(--paper);
+  position:relative;overflow:hidden;}
+.seal{display:flex;align-items:center;gap:12px;padding-top:26px;}
+.seal .mark{width:34px;height:34px;border-radius:8px;background:var(--carmine);
+  display:grid;place-items:center;color:#fff;font-family:"Space Grotesk";font-weight:700;
+  font-size:1.1rem;box-shadow:var(--shadow);}
+.seal .who{font-size:.82rem;color:var(--muted);line-height:1.3}
+.seal .who b{color:var(--ink);font-weight:600}
+.hero{padding:20px 0 30px;display:grid;grid-template-columns:1.35fr .9fr;gap:34px;align-items:end;}
+.hero h1{font-size:clamp(1.9rem,4.3vw,3.05rem);line-height:1.02;margin:.35em 0 .35em;font-weight:600;}
+.hero h1 em{font-style:normal;color:var(--carmine);}
+.hero p.lede{font-size:1.03rem;color:var(--muted);max-width:46ch;margin:0;}
+.datacard{background:var(--ink);color:#EAF0F7;border-radius:var(--radius);padding:20px 22px;
+  box-shadow:var(--shadow);position:relative;}
+.datacard .k{font-family:"IBM Plex Mono";font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+  color:#8FB0D6;}
+.datacard .big{font-family:"Space Grotesk";font-size:2.6rem;font-weight:600;line-height:1;margin:.1em 0 .2em;}
+.datacard .row{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;
+  padding:9px 0;border-top:1px solid rgba(255,255,255,.12);}
+.datacard .row span:last-child{font-family:"IBM Plex Mono";color:#fff;font-weight:500}
+.datacard .row span:first-child{color:#9FB6D2}
+
+/* ---------- NAV ---------- */
+nav.tabs{position:sticky;top:0;z-index:40;background:rgba(241,243,239,.9);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+.tabrow{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:transparent;cursor:pointer;
+  font-family:"IBM Plex Mono";font-size:.8rem;letter-spacing:.03em;color:var(--muted);
+  padding:15px 16px 13px;border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color .15s,border-color .15s;}
+.tab .n{color:var(--line2);margin-right:8px;font-weight:600}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--carmine);}
+.tab[aria-selected="true"] .n{color:var(--carmine)}
+
+/* ---------- SECTIONS ---------- */
+main{padding:40px 0 90px}
+.module{display:none;animation:fade .4s ease}
+.module.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mod-head{margin-bottom:26px;max-width:62ch}
+.mod-head h2{font-size:clamp(1.4rem,3vw,2rem);margin:.25em 0;font-weight:600}
+.mod-head p{color:var(--muted);margin:0}
+.card{background:var(--paper2);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;box-shadow:var(--shadow);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* ---------- MODULE 1: classifier ---------- */
+.m1-layout{display:grid;grid-template-columns:1fr;gap:22px}
+.bank{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--line2);background:var(--paper2);border-radius:999px;
+  padding:9px 15px;font-size:.86rem;cursor:grab;user-select:none;box-shadow:var(--shadow);
+  transition:transform .12s,border-color .12s,background .12s;position:relative;}
+.chip:active{cursor:grabbing}
+.chip.picked{border-color:var(--ink);background:var(--ink);color:#fff}
+.chip small{display:block;font-family:"IBM Plex Mono";font-size:.66rem;color:var(--muted2);letter-spacing:.02em}
+.chip.picked small{color:#9FB6D2}
+.chip.correct{border-color:var(--mint);background:var(--mint-soft)}
+.chip.wrong{border-color:var(--carmine);background:#F7DAE0}
+.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.bin{border:1.5px dashed var(--line2);border-radius:12px;padding:12px;min-height:150px;
+  background:linear-gradient(180deg,rgba(255,255,255,.4),transparent);transition:border-color .15s,background .15s}
+.bin.hot{border-color:var(--ink2);background:var(--sky-soft)}
+.bin h4{margin:0 0 3px;font-family:"Space Grotesk";font-size:.98rem}
+.bin .tag{font-family:"IBM Plex Mono";font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bin .drop{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.bin .placed{font-size:.8rem;padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bin .placed button{border:0;background:transparent;color:var(--muted2);cursor:pointer;font-size:1rem;line-height:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;
+  font-family:"IBM Plex Mono";font-size:.8rem;letter-spacing:.03em;padding:11px 18px;border-radius:10px;
+  transition:transform .1s,opacity .15s;box-shadow:var(--shadow)}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.sm{padding:8px 13px;font-size:.74rem}
+.scorebar{font-family:"IBM Plex Mono";font-size:.86rem;color:var(--muted)}
+.scorebar b{color:var(--ink)}
+
+/* ---------- MODULE 2: simulator ---------- */
+.sim-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+select,input[type=range]{font-family:"IBM Plex Mono"}
+select{font-size:.9rem;padding:11px 13px;border:1px solid var(--line2);border-radius:10px;
+  background:var(--paper2);color:var(--ink);box-shadow:var(--shadow);min-width:230px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ro{background:var(--ink);color:#fff;border-radius:12px;padding:14px 15px;position:relative;
+  box-shadow:var(--shadow);cursor:help;overflow:hidden;transition:transform .12s}
+.ro:hover{transform:translateY(-2px)}
+.ro .lbl{font-family:"IBM Plex Mono";font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#8FB0D6}
+.ro .val{font-family:"Space Grotesk";font-size:1.9rem;font-weight:600;line-height:1.05;margin-top:5px}
+.ro .val small{font-size:.9rem;color:#9FB6D2;font-weight:400}
+.ro.accent{background:var(--carmine)} .ro.accent .lbl{color:#F6C9CF}
+.ro.mint{background:var(--mint)} .ro.mint .lbl{color:#E4F3EC}
+.ro.amber{background:var(--amber)} .ro.amber .lbl{color:#F8ECD7}
+.tip{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.86);color:#fff;
+  font-family:"IBM Plex Sans";font-size:.72rem;line-height:1.4;padding:10px 12px;
+  transform:translateY(101%);transition:transform .2s;pointer-events:none}
+.ro:hover .tip{transform:translateY(0)}
+.cvpanel{margin-top:20px}
+.cvbar{display:grid;grid-template-columns:130px 1fr 70px;align-items:center;gap:12px;padding:7px 0}
+.cvbar .nm{font-size:.82rem}
+.cvtrack{display:block;height:14px;background:#E7E9E3;border-radius:7px;overflow:hidden;position:relative;width:100%}
+.cvfill{display:block;height:14px;width:0;border-radius:7px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.cvbar .pct{font-family:"IBM Plex Mono";font-size:.82rem;text-align:right}
+.cvbar.hi .cvfill{background:var(--carmine)} .cvbar.mid .cvfill{background:var(--amber)}
+.cvbar.lo .cvfill{background:var(--mint)}
+
+/* derivation / formula cards */
+.derivwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.deriv{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--paper2)}
+.deriv .dh{font-family:"Space Grotesk";font-weight:600;font-size:.95rem;display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.deriv .dh .sym{display:inline-grid;place-items:center;min-width:32px;height:30px;padding:0 8px;border-radius:8px;background:var(--ink);color:#fff;font-family:"IBM Plex Mono";font-size:.9rem}
+.deriv .dformula{font-size:1.02rem;color:var(--ink);display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.deriv .dsub{font-family:"IBM Plex Mono";font-size:.88rem;color:var(--muted);margin-top:9px;display:flex;
+  align-items:center;flex-wrap:wrap;gap:5px;line-height:2.1;border-top:1px dashed var(--line);padding-top:9px}
+.deriv .dsub b{color:var(--carmine);font-size:1rem}
+.frac{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.15}
+.frac .num{border-bottom:1.6px solid currentColor;padding:0 .55em 1px}
+.frac .den{padding:1px .55em 0}
+.dnote{font-size:.76rem;color:var(--muted);font-style:italic;grid-column:1/-1;margin-top:2px;
+  border-top:1px solid var(--line);padding-top:12px}
+.sqrt{display:inline-flex;align-items:stretch}
+.sqrt .rad{font-size:1.15em;line-height:1}
+.sqrt .under{border-top:1.6px solid currentColor;padding:2px .35em 0;margin-top:1px}
+
+/* skew lab */
+.skew{margin-top:26px}
+.beam{position:relative;height:210px;margin:10px 0 4px}
+.beam svg{width:100%;height:100%;overflow:visible}
+.skew-ctrl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.skew-ctrl label{font-size:.85rem;color:var(--muted)}
+input[type=range]{accent-color:var(--carmine);width:230px}
+.deltapill{font-family:"IBM Plex Mono";font-size:.8rem;padding:6px 12px;border-radius:999px;
+  background:var(--amber-soft);color:#8a5a12;border:1px solid #E9CfA0}
+
+/* ---------- MODULE 3: frequency table ---------- */
+.freq-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{appearance:none;border:1px solid var(--line2);background:var(--paper2);cursor:pointer;
+  font-family:"IBM Plex Mono";font-size:.78rem;padding:9px 14px;border-radius:999px;color:var(--muted)}
+.pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps{display:grid;gap:10px;margin:8px 0 20px}
+.step{border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:10px;
+  padding:13px 16px;background:var(--paper2);opacity:.45;transition:opacity .3s,border-color .3s}
+.step.on{opacity:1;border-left-color:var(--carmine)}
+.step h4{margin:0 0 3px;font-family:"IBM Plex Mono";font-size:.72rem;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--carmine)}
+.step .calc{font-family:"IBM Plex Mono";font-size:.95rem;color:var(--ink);margin-top:4px}
+.step .calc b{color:var(--carmine)}
+table.freq{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px;background:var(--paper2);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table.freq th,table.freq td{padding:9px 11px;text-align:right;border-bottom:1px solid var(--line)}
+table.freq th{background:var(--ink);color:#fff;font-family:"IBM Plex Mono";font-size:.68rem;
+  letter-spacing:.08em;text-transform:uppercase;text-align:right;font-weight:500}
+table.freq th:first-child,table.freq td:first-child{text-align:left;font-family:"IBM Plex Mono"}
+table.freq td{font-family:"IBM Plex Mono"}
+table.freq tr:last-child td{border-bottom:0}
+table.freq tr.total td{background:var(--sky-soft);font-weight:600}
+.tblcap{font-size:.74rem;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* ---------- MODULE 4: charts + ethics ---------- */
+.chart-pick{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.suggest{font-size:.86rem;color:var(--muted);border-left:3px solid var(--mint);padding:4px 0 4px 12px}
+.suggest b{color:var(--ink)}
+.chartbox{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.chartbox svg{width:100%;height:auto;display:block;overflow:visible}
+.ethics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.ethics .lab{font-family:"IBM Plex Mono";font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ethics .bad .lab{color:var(--carmine)} .ethics .good .lab{color:var(--mint)}
+.ethics .note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.r{background:var(--carmine)} .dot.g{background:var(--mint)}
+.switchrow{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0 4px}
+.sw{display:flex;align-items:center;gap:9px;font-size:.85rem;cursor:pointer;user-select:none}
+.sw input{display:none}
+.track{width:40px;height:22px;border-radius:999px;background:var(--line2);position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + .track{background:var(--carmine)}
+.sw input:checked + .track::after{transform:translateX(18px)}
+
+.callout{background:var(--sky-soft);border:1px solid #C4DBEF;border-radius:12px;padding:14px 16px;
+  font-size:.9rem;margin-top:18px}
+.callout b{color:var(--ink2)}
+.footer{border-top:1px solid var(--line);margin-top:30px;padding:26px 0 10px;color:var(--muted);font-size:.82rem}
+.footer b{color:var(--ink)}
+.badge{display:inline-block;font-family:"IBM Plex Mono";font-size:.66rem;letter-spacing:.08em;
+  padding:3px 8px;border-radius:6px;background:var(--mint-soft);color:#2f6b53;text-transform:uppercase}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:22px}
+  .grid2,.ethics{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(2,1fr)}
+  .derivwrap{grid-template-columns:1fr}
+  .bins{grid-template-columns:1fr 1fr}
+  .cvbar{grid-template-columns:96px 1fr 54px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="seal">
+      <div class="mark">U</div>
+      <div class="who"><b>Universidad Católica de Cuenca</b> · Facultad de Formación Técnica y Tecnológica Superior<br>
+      Administración en Instituciones Públicas — <b>Metodología y Análisis de Datos</b></div>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Unidad 2 · Laboratorio interactivo</div>
+        <h1>Convertir <em>números</em> en decisiones públicas.</h1>
+        <p class="lede">Un tablero para explorar definiciones estadísticas y presentación de datos con un caso real:
+        la <b>Encuesta de Evaluación del Servicio de Transporte Público de Cuenca</b>.</p>
+      </div>
+      <div class="datacard">
+        <div class="k">Caso de estudio</div>
+        <div class="big" id="hN">384</div>
+        <div class="row"><span>Respuestas válidas</span><span>n = 384</span></div>
+        <div class="row"><span>Variables medidas</span><span>10</span></div>
+        <div class="row"><span>Escala de valoración</span><span>1 – 5</span></div>
+        <div class="row"><span>Marco normativo</span><span>LOTAIP · LOPDP</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <div class="tabrow" role="tablist">
+      <button class="tab" role="tab" aria-selected="true"  data-m="m1"><span class="n">01</span>Variables</button>
+      <button class="tab" role="tab" aria-selected="false" data-m="m2"><span class="n">02</span>Tendencia y dispersión</button>
+      <button class="tab" role="tab" aria-selected="false" data-m="m3"><span class="n">03</span>Tabla de frecuencias</button>
+      <button class="tab" role="tab" aria-selected="false" data-m="m4"><span class="n">04</span>Gráficos y ética visual</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== MODULE 1 ===================== -->
+<section class="module active" id="m1" role="tabpanel">
+  <div class="mod-head">
+    <div class="eyebrow">Módulo 01</div>
+    <h2>Clasifica las variables de la encuesta</h2>
+    <p>Toda variable se clasifica antes de analizarse: de su naturaleza dependen las medidas legítimas, la tabla y el gráfico apropiados.
+    Arrastra cada variable real del cuestionario a su casilla. Toca una tarjeta y luego una casilla si prefieres no arrastrar.</p>
+  </div>
+
+  <div class="card m1-layout">
+    <div>
+      <div class="eyebrow" style="color:var(--muted)">Variables por clasificar</div>
+      <div class="bank" id="bank"></div>
+    </div>
+    <div class="bins" id="bins">
+      <div class="bin" data-cat="nominal"><div class="tag">Cualitativa</div><h4>Nominal</h4><div class="drop"></div></div>
+      <div class="bin" data-cat="ordinal"><div class="tag">Cualitativa</div><h4>Ordinal</h4><div class="drop"></div></div>
+      <div class="bin" data-cat="discreta"><div class="tag">Cuantitativa</div><h4>Discreta</h4><div class="drop"></div></div>
+      <div class="bin" data-cat="continua"><div class="tag">Cuantitativa</div><h4>Continua</h4><div class="drop"></div></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="checkBtn">Comprobar clasificación</button>
+      <button class="btn ghost sm" id="resetM1">Reiniciar</button>
+      <span class="scorebar" id="m1score">Sin evaluar aún.</span>
+    </div>
+    <div class="callout" id="m1feedback" style="display:none"></div>
+  </div>
+</section>
+
+<!-- ===================== MODULE 2 ===================== -->
+<section class="module" id="m2" role="tabpanel">
+  <div class="mod-head">
+    <div class="eyebrow">Módulo 02</div>
+    <h2>Simulador de tendencia central y dispersión</h2>
+    <p>Elige una dimensión valorada del servicio. El tablero calcula, con las 384 respuestas reales,
+    cada medida. Pasa el cursor sobre cada lectura para leer su utilidad en la gestión pública.</p>
+  </div>
+
+  <div class="card">
+    <div class="sim-top">
+      <label class="mono" for="varsel" style="font-size:.8rem;color:var(--muted)">VARIABLE →</label>
+      <select id="varsel"></select>
+      <span class="badge" id="varbadge">Cuantitativa · escala 1–5</span>
+    </div>
+
+    <div class="readouts" id="readouts"></div>
+
+    <div class="cvpanel">
+      <div class="eyebrow" style="color:var(--muted)">Ranking de consistencia · coeficiente de variación por servicio</div>
+      <p style="font-size:.85rem;color:var(--muted);margin:6px 0 10px">
+        El CV compara variabilidad relativa entre servicios con la misma escala. A mayor CV, más
+        <b>heterogénea</b> es la experiencia ciudadana: señal de un servicio inconsistente que exige intervención.</p>
+      <div id="cvlist"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="color:var(--muted)">Cómo se calculó cada medida · fórmula y sustitución</div>
+    <p style="font-size:.85rem;color:var(--muted);margin:6px 0 14px">
+      Cada tarjeta muestra la fórmula general y, debajo, la sustitución con los valores reales de la variable
+      seleccionada (<b id="derivvar" style="color:var(--ink)">Seguridad</b>). Cálculos descriptivos sobre las n = 384 observaciones.</p>
+    <div class="derivwrap" id="derivs"></div>
+  </div>
+
+  <div class="card skew">
+    <div class="eyebrow" style="color:var(--carmine)">El problema del promedio sesgado — laboratorio</div>
+    <h3 style="margin:.3em 0 .2em;font-weight:600">Un caso atípico puede engañar a la autoridad</h3>
+    <p style="font-size:.9rem;color:var(--muted);max-width:64ch;margin:0 0 6px">
+      Ejemplo del Bloque 2: tiempos de espera (min) de nueve usuarios en un centro de atención.
+      Mueve el valor atípico y observa cómo la <b style="color:var(--amber)">media</b> se deja arrastrar
+      mientras la <b style="color:var(--carmine)">mediana</b> permanece fiel a la experiencia típica.</p>
+    <div class="beam"><svg id="beam" viewBox="0 0 900 210" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="skew-ctrl">
+      <label>Valor atípico: <b class="mono" id="outval">82</b> min</label>
+      <input type="range" id="outlier" min="16" max="120" value="82" step="1">
+      <span class="deltapill" id="gap"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MODULE 3 ===================== -->
+<section class="module" id="m3" role="tabpanel">
+  <div class="mod-head">
+    <div class="eyebrow">Módulo 03</div>
+    <h2>Constructor de tablas de frecuencias</h2>
+    <p>La regla de decisión es clara: variables discretas con pocos valores se tabulan valor por valor;
+    variables continuas se agrupan en intervalos con la <b>regla de Sturges</b>. Elige un modo y observa el proceso completo.</p>
+  </div>
+
+  <div class="card">
+    <div class="freq-modes">
+      <button class="pill" data-fm="disc" aria-pressed="true">Discreta · valor por valor</button>
+      <button class="pill" data-fm="cont" aria-pressed="false">Continua · intervalos (Sturges)</button>
+      <select id="fvarsel" style="min-width:200px"></select>
+    </div>
+    <div class="steps" id="fsteps"></div>
+    <div id="ftable"></div>
+    <div class="tblcap" id="fcap"></div>
+  </div>
+</section>
+
+<!-- ===================== MODULE 4 ===================== -->
+<section class="module" id="m4" role="tabpanel">
+  <div class="mod-head">
+    <div class="eyebrow">Módulo 04</div>
+    <h2>Selector de gráficos y ética visual</h2>
+    <p>El tipo de gráfico depende de la naturaleza de la variable. Y la construcción exige tanto técnica
+    como ética: un gráfico deficiente no solo confunde, puede distorsionar la realidad.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="chart-pick">
+      <label class="mono" for="gsel" style="font-size:.8rem;color:var(--muted)">VARIABLE →</label>
+      <select id="gsel"></select>
+    </div>
+    <div class="suggest" id="gsuggest"></div>
+    <div class="chartbox" style="margin-top:12px"><svg id="gchart" viewBox="0 0 720 340" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" style="color:var(--carmine)">Ética visual en el gobierno digital</div>
+    <h3 style="margin:.3em 0 .3em;font-weight:600">El mismo dato, dos honestidades distintas</h3>
+    <p style="font-size:.9rem;color:var(--muted);max-width:66ch;margin:0">
+      Comparamos la valoración media de tres servicios. Activa las manipulaciones sobre el panel izquierdo
+      y observa cómo cambia la <b>percepción</b> sin que cambie <b>ni un solo dato</b>.</p>
+    <div class="switchrow">
+      <label class="sw"><input type="checkbox" id="swTrunc"><span class="track"></span>Truncar eje Y</label>
+      <label class="sw"><input type="checkbox" id="sw3d"><span class="track"></span>Efecto 3D decorativo</label>
+    </div>
+    <div class="ethics">
+      <div class="bad">
+        <div class="lab"><span class="dot r"></span>Panel manipulable</div>
+        <div class="chartbox"><svg id="ebad" viewBox="0 0 340 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="note" id="badnote">Sin manipulaciones: por ahora es honesto.</div>
+      </div>
+      <div class="good">
+        <div class="lab"><span class="dot g"></span>Referencia correcta</div>
+        <div class="chartbox"><svg id="egood" viewBox="0 0 340 260" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="note">Eje Y desde cero · escala proporcional · sin adornos 3D.</div>
+      </div>
+    </div>
+    <div class="callout"><b>Lección:</b> truncar el eje exagera visualmente diferencias mínimas y el 3D distorsiona las
+      alturas comparadas. En portales de datos abiertos y rendición de cuentas, presentar los datos con claridad y
+      honestidad es la culminación del método estadístico y un deber ético del servidor público.</div>
+  </div>
+</section>
+
+<div class="footer wrap">
+  <b>Laboratorio de Datos · Unidad 2</b> — Metodología y Análisis de Datos · Mgtr. Andrés Sebastián Bernal Troya.<br>
+  Cálculos realizados en vivo sobre las 384 respuestas del dataset. Marco teórico: Bloque 2 y Diapositivas 2.
+  Datos presentados de forma agregada, en resguardo de la LOPDP.
+</div>
+
+<script>
+/* ===== DATOS REALES EMBEBIDOS ===== */
+const RAW = [["D",["TR","BI"],[2,4,3,4,2,2,3]],["D",["BU"],[2,3,2,2,3,3,2]],["F",["TX","TR"],[2,3,1,3,2,2,2]],["F",["TR"],[5,3,3,1,2,2,5]],["F",["BU"],[3,4,1,1,4,2,2]],["D",["TX"],[2,3,2,3,3,1,2]],["D",["BU"],[4,4,3,3,4,3,3]],["D",["TX","BP"],[4,2,1,4,4,3,4]],["R",["TX"],[3,4,2,2,3,1,3]],["D",["TR"],[3,4,3,2,1,2,4]],["D",["BU","BP"],[4,4,3,3,4,3,3]],["D",["BU"],[4,2,1,3,2,5,3]],["D",["BI"],[3,4,5,3,3,3,1]],["R",["BP"],[3,3,2,4,1,3,5]],["R",["BI"],[4,2,2,4,2,4,5]],["O",["TR","BP"],[4,3,3,5,3,2,4]],["D",["BP"],[1,3,1,3,2,4,2]],["F",["BI"],[3,2,3,1,3,4,3]],["D",["TX","BI"],[4,3,3,4,3,4,3]],["D",["TR"],[2,3,2,2,2,4,4]],["F",["BU"],[5,3,3,1,3,3,3]],["F",["TR","BU"],[4,3,5,3,2,1,4]],["F",["BP","BI"],[4,3,3,1,3,3,3]],["D",["BI"],[3,1,2,4,3,3,2]],["D",["BI"],[4,3,4,4,2,4,4]],["D",["BI"],[2,3,3,2,3,1,5]],["D",["TR","BU"],[3,3,3,1,4,2,4]],["D",["BU"],[3,3,3,1,1,2,4]],["R",["BP"],[4,4,1,2,2,2,5]],["R",["TX"],[3,4,5,2,5,1,3]],["D",["BI"],[3,5,2,2,2,2,1]],["R",["TR","BU"],[2,3,3,5,3,4,5]],["R",["BI","BP"],[3,4,3,4,2,3,4]],["D",["BU"],[3,4,2,2,2,2,4]],["F",["TX","BI","TR"],[4,3,2,2,3,3,5]],["R",["BP","TX"],[1,2,1,2,4,4,3]],["D",["BU"],[4,1,1,3,2,2,3]],["R",["TX"],[4,3,3,2,5,1,2]],["D",["TX"],[5,4,3,3,3,4,3]],["F",["TX"],[2,4,2,2,4,1,5]],["D",["BU"],[1,3,4,1,4,4,4]],["F",["BU","BP","TR"],[4,3,3,3,2,3,3]],["D",["TR","BU"],[3,3,2,2,2,4,3]],["R",["BP","TR"],[3,3,4,1,4,2,2]],["D",["TX"],[2,2,2,1,5,1,2]],["O",["TX","BI","BP"],[3,2,5,4,2,1,4]],["O",["TR","TX"],[2,3,3,5,3,3,5]],["O",["TX","BI"],[4,3,1,1,3,4,5]],["D",["BI","TR"],[3,3,4,3,4,2,4]],["O",["BU"],[4,4,4,2,3,1,5]],["D",["BI"],[3,5,4,3,3,1,4]],["R",["BU","TR","BI"],[4,2,2,3,3,1,3]],["F",["TX"],[3,2,5,1,5,2,4]],["O",["BU","BI"],[2,5,2,2,2,2,3]],["F",["TX","TR"],[1,4,1,1,3,2,3]],["R",["BP"],[5,3,2,3,4,2,3]],["F",["BI"],[1,4,4,2,3,3,5]],["O",["BI","BU"],[4,2,1,3,2,3,2]],["D",["TX"],[2,3,3,4,4,3,2]],["F",["TR","BP","TX"],[3,3,4,2,2,4,2]],["D",["TX","BU","TR"],[1,3,2,1,4,3,3]],["O",["TX","BU"],[4,3,3,3,2,3,4]],["F",["TX"],[3,4,3,2,5,3,3]],["R",["BU"],[3,4,1,2,1,5,5]],["D",["BU","BI","TX"],[2,4,4,4,2,5,1]],["O",["BI","BP","TX"],[2,3,4,2,2,3,3]],["O",["BU"],[3,3,2,2,3,2,3]],["D",["BI"],[5,5,3,5,3,3,4]],["F",["TX"],[1,3,2,4,4,3,2]],["D",["BU"],[3,4,4,5,3,4,4]],["F",["TR"],[3,3,3,3,4,2,3]],["F",["TR"],[2,1,2,4,5,3,5]],["D",["TR","BU"],[3,4,1,1,3,5,3]],["F",["BP"],[3,4,3,2,3,2,3]],["O",["BU"],[3,4,1,4,3,2,2]],["O",["TX","BP"],[1,3,3,4,3,2,3]],["D",["BP"],[3,2,3,3,4,1,2]],["F",["BU","TR"],[4,4,3,1,3,1,2]],["D",["BP"],[2,4,5,2,4,2,1]],["F",["BP"],[4,1,4,4,1,2,3]],["D",["TR"],[2,4,3,4,4,1,2]],["F",["TR","TX"],[2,4,1,3,4,4,4]],["F",["BI"],[3,4,4,2,2,1,1]],["R",["TR","BU"],[5,2,4,2,4,4,2]],["D",["TX"],[3,3,2,3,3,4,3]],["F",["BP"],[3,5,3,2,5,3,2]],["D",["BP"],[3,4,4,3,4,3,2]],["F",["TR"],[3,3,3,4,4,1,4]],["O",["TX"],[4,3,1,2,3,2,4]],["D",["TX"],[3,3,5,3,3,2,4]],["F",["TR","BU"],[3,3,3,2,1,2,2]],["F",["BP"],[1,2,2,3,3,1,4]],["D",["BP"],[4,3,3,5,4,4,4]],["R",["BU","BP","TR"],[4,4,3,2,3,2,3]],["R",["BI","BP","BU"],[2,5,2,2,2,3,3]],["F",["TX"],[2,3,3,4,2,3,3]],["F",["BP","BU"],[4,3,1,4,4,1,3]],["D",["BU"],[4,4,3,1,3,3,3]],["D",["TX","TR","BI"],[5,3,2,1,3,2,5]],["D",["TR"],[3,2,1,2,2,3,3]],["D",["TX"],[2,4,3,3,3,4,3]],["R",["TX","BU","TR"],[3,4,4,1,3,2,3]],["R",["TR","BU","TX"],[3,4,1,3,5,3,1]],["O",["BU"],[3,3,3,2,4,3,2]],["O",["TX"],[3,4,1,2,2,3,4]],["D",["TX"],[3,2,1,4,2,2,3]],["D",["TR"],[4,3,5,4,4,3,3]],["D",["TX"],[5,3,2,1,2,1,4]],["O",["BI"],[3,3,4,2,3,2,3]],["D",["BU","BI","TR"],[4,3,2,2,3,2,3]],["O",["BU"],[4,3,4,1,3,3,3]],["O",["BI","BP"],[3,3,5,2,5,4,5]],["D",["TR"],[5,3,2,5,1,1,4]],["D",["TX"],[2,4,3,2,3,1,3]],["O",["TR","TX","BI"],[2,3,3,2,4,2,4]],["O",["BI"],[3,4,3,3,4,1,3]],["R",["BI"],[5,5,3,1,2,2,2]],["O",["BU","BI"],[4,3,1,2,1,1,4]],["O",["BP"],[4,4,2,3,1,2,4]],["D",["BI","TR"],[2,3,3,2,3,2,2]],["R",["TX","BI"],[4,3,3,3,5,4,2]],["O",["TR","BU","BP"],[4,4,3,4,2,4,3]],["F",["TR"],[5,3,5,4,5,2,3]],["D",["BU","BI"],[1,4,4,5,3,1,4]],["R",["BU"],[2,4,2,3,4,2,4]],["F",["BU","BI"],[4,4,3,5,3,5,4]],["F",["BI"],[4,3,2,4,4,1,5]],["D",["TR","TX","BI"],[4,4,3,2,2,3,4]],["O",["BI"],[4,1,4,1,3,1,2]],["F",["BI"],[4,2,2,3,3,1,2]],["D",["BI","BU"],[3,4,3,1,2,3,4]],["O",["TX","BP"],[4,3,5,3,4,2,3]],["D",["TR"],[2,4,3,2,2,5,5]],["D",["BU"],[3,3,3,3,1,3,1]],["D",["BI"],[4,2,3,2,2,5,3]],["F",["BU"],[3,3,3,3,3,2,3]],["F",["TR"],[2,4,1,4,2,3,4]],["D",["TR"],[3,3,2,4,4,2,4]],["O",["BU","TX"],[3,4,2,3,3,3,2]],["F",["BI","BP"],[2,4,1,4,5,2,3]],["F",["BU","TX","TR"],[4,5,1,2,3,4,3]],["D",["BU","BP","TR"],[3,3,1,3,1,4,1]],["F",["BI"],[4,3,4,3,2,4,3]],["D",["BP","BU"],[2,2,2,2,2,3,4]],["F",["TR"],[2,4,1,2,3,1,3]],["D",["TR"],[2,3,3,3,4,3,1]],["D",["BU","TX"],[3,5,4,3,2,3,4]],["D",["BP","BI"],[3,4,2,4,2,5,2]],["O",["BU"],[3,2,2,2,3,4,2]],["F",["BU"],[3,4,5,2,2,2,5]],["D",["BI"],[5,4,1,1,4,2,1]],["O",["BI","TX"],[4,4,1,1,4,1,2]],["D",["BP","BI"],[2,3,2,3,4,3,4]],["F",["TR","BI","TX"],[5,2,1,3,3,4,1]],["R",["BI"],[4,3,3,1,3,2,2]],["R",["TX"],[4,1,2,2,4,2,3]],["D",["BI"],[2,4,3,3,2,2,2]],["D",["TX"],[3,4,3,3,3,3,5]],["O",["TX"],[3,3,4,2,3,3,2]],["D",["TR"],[4,4,3,2,5,4,2]],["F",["TR","BU"],[2,4,1,3,3,1,4]],["D",["TR"],[3,1,3,3,2,3,2]],["D",["BI","TX","BP"],[4,2,2,2,5,2,2]],["D",["BI","TX"],[4,3,2,2,3,3,3]],["D",["BI","BP"],[2,3,4,3,4,3,5]],["D",["TX","BU"],[2,4,2,4,4,3,3]],["D",["BP"],[3,4,1,3,1,4,4]],["O",["BU","BI"],[4,3,3,3,2,4,3]],["D",["TR"],[4,2,3,4,3,4,3]],["F",["BU"],[2,2,2,3,4,4,4]],["F",["TX"],[3,3,4,3,2,3,4]],["D",["BI","BP"],[4,2,1,4,2,1,4]],["D",["BU"],[4,3,2,2,3,2,3]],["F",["BU"],[3,2,2,3,2,3,4]],["F",["BI","TX"],[3,4,2,2,3,1,3]],["D",["BU"],[4,3,3,4,1,1,3]],["D",["BU","TX"],[3,3,3,4,4,2,3]],["D",["TR"],[3,2,3,3,3,2,4]],["D",["BP"],[3,3,3,3,3,1,4]],["O",["TR","BP"],[4,4,4,3,2,2,4]],["F",["TX"],[3,3,2,3,5,3,2]],["D",["BP"],[3,5,5,3,3,4,4]],["D",["BU"],[3,3,2,1,3,3,1]],["D",["TR"],[4,3,2,1,1,3,4]],["D",["TR","BP"],[5,5,5,4,4,3,4]],["F",["TX"],[2,4,2,3,2,1,3]],["F",["TX"],[2,2,3,4,2,2,3]],["F",["TR"],[5,4,1,3,5,5,4]],["D",["BP"],[4,3,2,3,3,4,2]],["D",["TX","BI"],[3,3,1,3,4,1,2]],["R",["BP","TX","BI"],[2,2,2,3,3,2,3]],["D",["BU"],[3,1,4,4,3,3,4]],["D",["BP","TX"],[3,4,2,5,2,3,2]],["F",["BU"],[2,3,2,2,2,3,3]],["F",["BI","BP"],[4,1,3,4,2,3,3]],["R",["BI","BP"],[4,4,4,1,2,3,5]],["O",["BI"],[3,3,1,3,3,4,4]],["D",["BI"],[4,3,3,4,3,5,5]],["F",["TX"],[3,4,1,3,4,3,4]],["D",["BU"],[2,4,2,2,2,1,4]],["F",["BU"],[5,2,3,1,4,2,3]],["D",["TR","BP"],[2,3,3,5,2,3,5]],["D",["TX"],[2,4,2,4,4,5,4]],["R",["TR"],[3,2,1,3,4,1,2]],["O",["BP"],[2,3,4,3,3,2,3]],["F",["TX"],[2,4,4,4,2,3,3]],["D",["TR","BP","BU"],[3,4,1,3,4,2,3]],["D",["BI"],[2,4,1,3,4,1,4]],["O",["BP"],[1,2,2,1,3,1,3]],["D",["BP","BU"],[4,4,3,3,2,3,3]],["F",["BI"],[4,5,3,5,2,5,3]],["D",["TR"],[3,2,2,1,4,4,2]],["D",["BP"],[2,2,4,3,2,1,4]],["F",["BP","BU"],[2,3,3,4,3,3,4]],["F",["TX","TR","BU"],[2,3,1,2,4,2,5]],["D",["TR"],[4,3,1,3,3,4,4]],["D",["BP"],[4,3,3,3,3,1,2]],["D",["BP"],[1,2,3,3,1,2,2]],["D",["BI"],[3,2,2,4,3,4,3]],["F",["BU"],[4,3,2,1,1,4,3]],["D",["BI"],[2,4,3,3,3,3,4]],["D",["BP","BI"],[4,3,1,3,3,2,2]],["D",["BP","BI"],[4,4,3,4,2,3,4]],["R",["BP","TR"],[2,3,2,1,2,5,3]],["R",["TR","BI"],[2,4,4,3,3,2,3]],["D",["TR"],[4,4,2,4,3,3,3]],["D",["TR","TX"],[4,2,4,1,4,4,2]],["F",["BU","TR","BI"],[3,3,3,1,3,3,4]],["F",["BU"],[1,4,5,2,3,1,3]],["D",["TR"],[3,3,2,3,4,1,2]],["F",["BU"],[4,3,3,2,4,3,3]],["R",["BI"],[3,5,1,2,2,2,4]],["D",["BU","TR"],[2,3,3,3,4,1,3]],["F",["BU","BI"],[2,4,4,5,4,2,2]],["O",["TR"],[4,4,3,2,1,4,3]],["O",["TX","BP","BU"],[3,4,2,3,3,3,3]],["O",["BU","TR","BI"],[1,3,5,1,1,5,4]],["F",["BU","TR"],[3,4,2,3,4,4,3]],["D",["BI","TR"],[3,4,5,3,5,2,4]],["F",["TX","TR"],[4,4,3,4,2,4,3]],["R",["BP"],[4,4,3,3,2,3,4]],["O",["TR","BI"],[4,4,4,3,2,2,2]],["D",["BP"],[5,4,5,3,3,4,3]],["D",["TR","BP"],[1,2,2,2,2,4,3]],["F",["BP","BU","TX"],[3,4,2,1,2,3,4]],["F",["TX"],[3,3,3,1,4,4,4]],["D",["BI","BP","BU"],[2,3,3,3,2,2,2]],["D",["TX"],[4,3,2,2,3,4,2]],["R",["BU"],[3,3,4,3,4,3,3]],["D",["TR","BI"],[4,3,5,4,2,3,2]],["D",["BU","BP"],[2,3,3,3,3,1,3]],["F",["BP"],[2,2,1,2,2,2,3]],["D",["BP"],[1,4,2,4,3,3,4]],["F",["BU","BP"],[4,3,2,4,4,4,2]],["F",["BI"],[5,3,4,3,3,4,3]],["D",["TX"],[2,3,1,1,3,5,4]],["F",["BI","TR"],[4,3,1,2,2,2,3]],["O",["BU"],[4,3,3,4,2,1,3]],["D",["BP"],[4,2,3,3,1,1,3]],["R",["BU"],[3,3,5,3,2,3,3]],["O",["BP","TX"],[3,3,1,2,3,2,4]],["D",["TR","BI"],[4,3,3,4,3,2,4]],["F",["BU"],[3,4,1,3,3,3,3]],["R",["TX"],[1,4,3,3,4,2,2]],["D",["TX"],[2,3,2,3,1,3,5]],["D",["BP"],[2,4,3,4,2,3,3]],["O",["TX","BI","BU"],[3,2,1,4,4,4,3]],["O",["BI","TX"],[2,4,3,2,4,4,3]],["D",["TR"],[4,3,2,3,2,3,5]],["R",["BI","TR"],[3,3,3,1,5,2,3]],["D",["BU","TX"],[1,3,4,1,4,2,4]],["D",["BP"],[4,3,2,1,5,3,5]],["O",["TX"],[3,2,4,2,1,3,2]],["D",["TX","BI","TR"],[2,2,4,3,3,2,3]],["O",["BI","BU"],[4,2,3,4,1,3,3]],["O",["BI"],[3,3,3,2,2,3,2]],["O",["TX"],[1,3,4,2,2,3,4]],["D",["TR"],[3,4,2,1,3,1,1]],["F",["TX","BI","BP"],[3,3,3,3,1,4,4]],["O",["BP","TR","TX"],[4,3,3,3,3,2,3]],["F",["BP"],[3,4,3,3,4,2,3]],["F",["BI"],[2,4,4,4,1,2,1]],["O",["TR"],[2,4,2,3,4,1,3]],["F",["BP"],[4,2,2,2,3,3,3]],["F",["TR"],[4,3,2,3,3,2,2]],["D",["TR"],[4,2,3,2,2,1,4]],["O",["TR"],[2,4,2,2,4,1,3]],["F",["TX"],[3,2,3,4,2,2,3]],["R",["TR","BU","TX"],[3,3,3,2,3,3,3]],["D",["BP"],[2,2,2,3,1,1,2]],["F",["TX","BU"],[3,2,2,2,2,5,3]],["D",["BP","TX"],[2,4,4,1,4,3,2]],["D",["BI","BP","BU"],[3,2,1,3,3,4,3]],["D",["TR"],[3,2,3,3,3,4,3]],["F",["TR","BU"],[4,2,5,3,4,2,3]],["F",["BI","TR"],[3,3,2,4,4,4,2]],["F",["BU"],[2,2,3,1,1,4,4]],["F",["BU"],[3,4,2,3,1,4,2]],["R",["BP"],[4,5,2,1,3,3,3]],["O",["BP","BI"],[4,4,3,5,3,3,3]],["O",["BI"],[3,2,2,3,4,3,3]],["F",["BP","TR"],[3,3,2,3,2,3,3]],["D",["BI","BU"],[3,4,1,3,3,3,3]],["R",["TX"],[3,2,1,3,3,4,1]],["D",["BU"],[4,3,2,4,1,1,1]],["D",["BU","TR","BP"],[2,3,5,2,3,2,3]],["D",["BI"],[2,2,2,2,2,1,4]],["F",["TX"],[5,2,1,5,3,2,4]],["D",["BP","TR","BU"],[5,4,2,5,3,3,3]],["D",["BP","BI"],[3,3,3,1,3,3,2]],["F",["BP"],[2,4,4,3,3,3,1]],["F",["TX"],[3,4,3,2,1,3,3]],["O",["BP"],[3,3,4,1,2,3,4]],["R",["TX","BI"],[3,2,3,2,2,2,3]],["F",["BU"],[4,4,3,1,3,3,4]],["F",["TX","TR","BI"],[4,4,1,1,3,4,4]],["F",["TX","TR"],[4,4,2,2,3,3,3]],["D",["BU","BP"],[3,4,3,4,3,2,1]],["D",["BP"],[2,2,2,2,4,2,2]],["F",["BU","BP","BI"],[3,3,1,3,3,4,1]],["D",["TR","BP"],[3,4,1,2,3,1,4]],["D",["BI"],[2,4,3,3,3,3,4]],["D",["TR"],[3,3,2,3,2,3,2]],["D",["BI","BP"],[4,5,3,5,2,3,3]],["F",["BI","BP"],[4,4,1,2,3,2,3]],["F",["TX","TR"],[4,4,4,3,4,5,4]],["D",["BI"],[2,3,4,4,2,3,5]],["R",["TR"],[5,3,3,1,3,4,4]],["R",["BP","TR","BI"],[4,3,2,4,3,3,3]],["F",["BP","TX"],[3,3,2,4,5,3,2]],["F",["TX"],[4,3,3,2,1,1,4]],["F",["BP"],[3,2,2,1,3,3,4]],["D",["TR","BU"],[5,4,3,4,4,1,3]],["O",["BU"],[5,4,2,4,2,3,4]],["F",["BP","TX","TR"],[3,3,1,1,4,3,4]],["D",["TX"],[1,3,2,1,3,1,3]],["D",["BU","BI"],[2,4,1,1,4,4,3]],["F",["TX"],[2,4,1,3,1,3,2]],["O",["BU"],[3,3,5,2,5,4,4]],["O",["TR","BP","TX"],[3,2,2,5,3,1,2]],["F",["BU","BP"],[3,3,3,2,3,1,3]],["F",["BI","TX","BU"],[4,5,2,3,1,4,2]],["D",["BP","BU"],[3,3,2,4,4,2,4]],["F",["BU"],[5,3,1,2,4,3,2]],["O",["TX"],[4,3,2,2,3,3,3]],["D",["BU"],[3,3,1,1,3,1,2]],["D",["BI","BP"],[2,3,3,2,1,1,2]],["O",["TX"],[3,5,3,3,4,2,5]],["D",["TR"],[2,2,5,3,3,4,2]],["D",["BI"],[3,3,3,2,1,3,3]],["D",["TX","BP"],[3,2,2,4,2,3,2]],["O",["BP","TX"],[4,2,1,2,4,2,3]],["D",["TX"],[4,3,3,1,2,4,3]],["R",["BP","TX"],[4,3,1,3,5,2,1]],["D",["BU","TX","BI"],[2,3,1,2,4,2,4]],["D",["BP"],[3,4,1,2,2,4,3]],["D",["BP"],[5,3,3,4,4,3,4]],["D",["BP","TX"],[4,4,1,1,1,2,4]],["D",["BU","BP","TR"],[5,3,3,3,3,3,3]],["D",["TX"],[2,2,2,1,5,4,3]],["F",["TR"],[4,3,3,4,4,3,1]],["D",["BP","TR"],[2,4,2,2,3,1,4]],["F",["BP"],[3,5,1,3,3,3,3]],["D",["BU"],[3,2,3,3,3,3,2]],["O",["BU"],[3,4,1,1,2,4,2]],["F",["BI"],[1,3,2,4,3,2,4]],["R",["BP"],[3,5,2,2,2,2,3]],["R",["BI","BP"],[3,3,3,3,1,4,4]],["F",["BP","TR","BI"],[4,3,3,4,2,2,3]],["F",["BI"],[2,2,3,2,2,2,3]],["D",["TR","BP","TX"],[1,4,5,3,3,3,2]],["D",["TR","BP"],[5,2,1,3,4,2,3]],["R",["BI"],[4,3,5,1,4,1,3]],["O",["TR","BI","TX"],[3,4,4,1,2,3,3]],["O",["BI"],[3,4,2,4,5,4,2]],["D",["BU"],[3,3,1,3,2,4,3]],["D",["TX"],[2,3,1,3,3,2,3]],["D",["BU","TX"],[3,3,4,4,2,4,1]],["F",["TX"],[4,2,3,2,4,1,3]],["O",["TX","BU"],[2,3,2,3,2,4,3]],["D",["TX"],[1,3,1,1,2,3,4]],["R",["BP"],[3,5,3,2,1,3,3]],["D",["BP","BI"],[5,3,3,1,3,2,3]],["D",["BP","BI"],[4,4,3,2,3,1,3]]];
+
+/* claves comprimidas → etiquetas */
+const FREQ={D:"Diariamente",F:"Frecuentemente",O:"Ocasionalmente",R:"Rara vez"};
+const MED={BU:"Buses Urbanos (CTC)",BI:"Buses Interparroquiales",TR:"Tranvía de Cuenca",TX:"Taxis convencionales",BP:"Bicicleta pública / alternativa"};
+const VARS=[
+ {i:0,short:"Puntualidad",q:"Puntualidad y cumplimiento de horarios"},
+ {i:1,short:"Limpieza",q:"Limpieza e higiene de las unidades"},
+ {i:2,short:"Seguridad",q:"Seguridad percibida en el trayecto"},
+ {i:3,short:"Amabilidad",q:"Amabilidad y trato de los conductores"},
+ {i:4,short:"Accesibilidad",q:"Accesibilidad para movilidad reducida"},
+ {i:5,short:"Info. de rutas",q:"Claridad de información sobre rutas/horarios"},
+ {i:6,short:"Calidad-precio",q:"Relación calidad-precio"}
+];
+const col = k => RAW.map(r=>r[2][k]);
+
+/* ===== MOTOR ESTADÍSTICO ===== */
+const S={
+ mean:a=>a.reduce((s,x)=>s+x,0)/a.length,
+ median:a=>{const b=[...a].sort((x,y)=>x-y),n=b.length,m=n>>1;return n%2?b[m]:(b[m-1]+b[m])/2;},
+ mode:a=>{const c={};let best=null,bc=-1,multi=false;a.forEach(x=>{c[x]=(c[x]||0)+1;});
+   for(const k in c){if(c[k]>bc){bc=c[k];best=k;multi=false;}else if(c[k]===bc){multi=true;}}
+   return {v:+best,count:bc,multi};},
+ range:a=>Math.max(...a)-Math.min(...a),
+ pvar:a=>{const m=S.mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/a.length;},
+ pstd:a=>Math.sqrt(S.pvar(a)),
+ cv:a=>S.pstd(a)/S.mean(a)*100
+};
+const fmt=(x,d=2)=>Number(x).toFixed(d);
+
+/* ===== NAVEGACIÓN ===== */
+const tabs=[...document.querySelectorAll(".tab")];
+tabs.forEach(t=>t.addEventListener("click",()=>{
+  tabs.forEach(x=>x.setAttribute("aria-selected",x===t));
+  document.querySelectorAll(".module").forEach(m=>m.classList.toggle("active",m.id===t.dataset.m));
+  window.scrollTo({top:0,behavior:"smooth"});
+  // re-render visuals that need a visible container for animation/layout
+  if(t.dataset.m==="m2"){renderSim();renderCV();drawBeam(+document.getElementById("outlier").value);}
+  if(t.dataset.m==="m4"){renderChart();renderEthics();}
+}));
+
+/* ============ MÓDULO 1 ============ */
+const ITEMS=[
+ {id:"medio", t:"Medio de transporte utilizado", ex:"Tranvía, buses, taxis…", cat:"nominal"},
+ {id:"sug",   t:"Tipo de sugerencia ciudadana",  ex:"App unificada, más frecuencia…", cat:"nominal"},
+ {id:"freq",  t:"Frecuencia de uso del servicio", ex:"Diaria › Rara vez (ordenable)", cat:"ordinal"},
+ {id:"sat",   t:"Nivel de valoración (1 a 5)",    ex:"Muy malo › Muy bueno", cat:"ordinal"},
+ {id:"quejas",t:"N.º de quejas por ruta",         ex:"0, 1, 2, 3… (se cuentan)", cat:"discreta"},
+ {id:"unid",  t:"N.º de unidades por línea",      ex:"12, 13, 14… enteros", cat:"discreta"},
+ {id:"espera",t:"Tiempo de espera exacto",        ex:"14,37 min (se mide)", cat:"continua"},
+ {id:"dist",  t:"Distancia recorrida por ruta",   ex:"km con decimales", cat:"continua"}
+];
+const CATNAME={nominal:"Cualitativa nominal",ordinal:"Cualitativa ordinal",discreta:"Cuantitativa discreta",continua:"Cuantitativa continua"};
+let picked=null;
+const bank=document.getElementById("bank");
+function buildM1(){
+  bank.innerHTML="";
+  document.querySelectorAll("#bins .drop").forEach(d=>d.innerHTML="");
+  const shuffled=[...ITEMS].sort(()=>Math.random()-.5);
+  shuffled.forEach(it=>{
+    const c=document.createElement("div");
+    c.className="chip";c.draggable=true;c.dataset.id=it.id;
+    c.innerHTML=`${it.t}<small>${it.ex}</small>`;
+    c.addEventListener("dragstart",e=>{e.dataTransfer.setData("id",it.id);});
+    c.addEventListener("click",()=>{
+      document.querySelectorAll(".chip").forEach(x=>x.classList.remove("picked"));
+      picked=it.id;c.classList.add("picked");
+    });
+    bank.appendChild(c);
+  });
+  document.getElementById("m1score").textContent="Sin evaluar aún.";
+  document.getElementById("m1feedback").style.display="none";
+}
+function placeItem(id,binEl){
+  const it=ITEMS.find(x=>x.id===id);if(!it)return;
+  document.querySelectorAll(".chip").forEach(c=>{if(c.dataset.id===id)c.remove();});
+  document.querySelectorAll(".drop .placed").forEach(p=>{if(p.dataset.id===id)p.remove();});
+  const drop=binEl.querySelector(".drop");
+  const p=document.createElement("div");p.className="placed";p.dataset.id=id;p.dataset.cat=it.cat;
+  p.innerHTML=`<span>${it.t}</span><button title="Devolver">×</button>`;
+  p.querySelector("button").addEventListener("click",()=>{p.remove();addBackToBank(it);});
+  drop.appendChild(p);
+}
+function addBackToBank(it){
+  const c=document.createElement("div");c.className="chip";c.draggable=true;c.dataset.id=it.id;
+  c.innerHTML=`${it.t}<small>${it.ex}</small>`;
+  c.addEventListener("dragstart",e=>e.dataTransfer.setData("id",it.id));
+  c.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("picked"));picked=it.id;c.classList.add("picked");});
+  bank.appendChild(c);
+}
+document.querySelectorAll("#bins .bin").forEach(bin=>{
+  bin.addEventListener("dragover",e=>{e.preventDefault();bin.classList.add("hot");});
+  bin.addEventListener("dragleave",()=>bin.classList.remove("hot"));
+  bin.addEventListener("drop",e=>{e.preventDefault();bin.classList.remove("hot");
+    const id=e.dataTransfer.getData("id");placeItem(id,bin);});
+  bin.addEventListener("click",()=>{if(picked){placeItem(picked,bin);picked=null;}});
+});
+document.getElementById("checkBtn").addEventListener("click",()=>{
+  let ok=0,total=ITEMS.length;
+  document.querySelectorAll("#bins .bin").forEach(bin=>{
+    const cat=bin.dataset.cat;
+    bin.querySelectorAll(".placed").forEach(p=>{
+      const correct=p.dataset.cat===cat;
+      p.style.background=correct?"var(--mint-soft)":"#F7DAE0";
+      p.style.borderColor=correct?"var(--mint)":"var(--carmine)";
+      if(correct)ok++;
+    });
+  });
+  const placedCount=document.querySelectorAll("#bins .placed").length;
+  const sc=document.getElementById("m1score");
+  sc.innerHTML=`Correctas: <b>${ok}/${total}</b>`;
+  const fb=document.getElementById("m1feedback");fb.style.display="block";
+  if(ok===total&&placedCount===total){
+    fb.innerHTML="<b>¡Clasificación perfecta!</b> Recuerda la lógica: lo que se <b>cuenta</b> es discreto (quejas, unidades); lo que se <b>mide</b> es continuo (tiempo de espera 14,37 min, distancia). Lo <b>ordenable</b> es ordinal (frecuencia de uso, valoración 1–5); lo que solo <b>nombra categorías</b> es nominal (medio de transporte, sugerencia).";
+  } else if(placedCount<total){
+    fb.innerHTML=`Aún faltan variables por ubicar (${placedCount}/${total} colocadas). Coloca todas antes de comprobar.`;
+  } else {
+    fb.innerHTML="Revisa las tarjetas marcadas en rojo. Pista: el <b>tiempo de espera exacto</b> resulta de medir, no de contar.";
+  }
+});
+document.getElementById("resetM1").addEventListener("click",buildM1);
+buildM1();
+
+/* ============ MÓDULO 2 ============ */
+const varsel=document.getElementById("varsel");
+VARS.forEach(v=>{const o=document.createElement("option");o.value=v.i;o.textContent=v.short;varsel.appendChild(o);});
+varsel.value=2; // Seguridad por defecto (mayor CV → más didáctico)
+
+const RO=[
+ {key:"media",lbl:"Media (x̄)",cls:"",tip:"El promedio. Base de comparación, pero sensible a valores extremos. Aquí resume la valoración típica del servicio en una sola cifra."},
+ {key:"mediana",lbl:"Mediana (Me)",cls:"accent",tip:"El valor central al ordenar los datos. Robusta frente a atípicos: refleja la experiencia del ciudadano común."},
+ {key:"moda",lbl:"Moda (Mo)",cls:"",tip:"La valoración más repetida. Única medida aplicable también a variables cualitativas; útil para saber qué respuesta domina."},
+ {key:"rango",lbl:"Rango",cls:"",tip:"Máximo − mínimo. Simple, pero depende solo de dos observaciones extremas."},
+ {key:"var",lbl:"Varianza (σ²)",cls:"",tip:"Promedio de las desviaciones al cuadrado. Penaliza más las diferencias grandes, pero queda en unidades al cuadrado."},
+ {key:"std",lbl:"Desv. estándar (σ)",cls:"mint",tip:"Raíz de la varianza, en las unidades originales. Mide la CONSISTENCIA del servicio: baja σ = experiencia predecible; alta σ = procesos irregulares que exigen intervención."},
+ {key:"cv",lbl:"Coef. variación",cls:"amber",tip:"Dispersión relativa (% de la media). Permite comparar la variabilidad entre servicios de distinta magnitud."},
+ {key:"n",lbl:"Observaciones (n)",cls:"",tip:"Número de respuestas válidas que sostienen cada cálculo: 384 usuarios encuestados."}
+];
+function renderSim(){
+  const k=+varsel.value,a=col(k);
+  const md=S.mode(a),vals={
+    media:fmt(S.mean(a)), mediana:fmt(S.median(a),1),
+    moda:md.multi?"—":md.v, rango:S.range(a),
+    var:fmt(S.pvar(a)), std:fmt(S.pstd(a)), cv:fmt(S.cv(a),1)+"%", n:a.length
+  };
+  const box=document.getElementById("readouts");box.innerHTML="";
+  RO.forEach(r=>{
+    let v=vals[r.key],suff="";
+    if(r.key==="moda"&&md.multi){v="—";suff="multimodal";}
+    else if(r.key==="moda"){suff="×"+md.count;}
+    const d=document.createElement("div");d.className="ro "+r.cls;
+    d.innerHTML=`<div class="lbl">${r.lbl}</div><div class="val">${v} ${suff?`<small>${suff}</small>`:""}</div><div class="tip">${r.tip}</div>`;
+    box.appendChild(d);
+  });
+  document.getElementById("varbadge").textContent="Cuantitativa · escala 1–5 · n=384";
+  renderDerivations(k);
+}
+
+/* ---- derivaciones: fórmula + sustitución con datos reales ---- */
+const frac=(n,d)=>`<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+const sqrt=inner=>`<span class="sqrt"><span class="rad">√</span><span class="under">${inner}</span></span>`;
+function renderDerivations(k){
+  const a=col(k),n=a.length;
+  const sum=a.reduce((s,x)=>s+x,0);
+  const mean=sum/n;
+  const sorted=[...a].sort((x,y)=>x-y);
+  const p1=n/2,p2=n/2+1,v1=sorted[p1-1],v2=sorted[p2-1],med=(v1+v2)/2;
+  const md=S.mode(a);
+  const min=Math.min(...a),max=Math.max(...a),rng=max-min;
+  const ss=a.reduce((s,x)=>s+(x-mean)**2,0);
+  const varr=ss/n,std=Math.sqrt(varr),cv=std/mean*100;
+  document.getElementById("derivvar").textContent=VARS.find(v=>v.i===k).short;
+
+  const cards=[
+   {sym:"x̄",name:"Media aritmética",
+    f:`x̄ = ${frac("Σxᵢ","n")}`,
+    s:`= ${frac(sum,n)} = <b>${fmt(mean)}</b>`},
+
+   {sym:"Me",name:"Mediana",
+    f:`Me = ${frac("x₍ₙ/₂₎ + x₍ₙ/₂₊₁₎","2")}`,
+    s:`n=${n} (par) → posiciones ${p1} y ${p2} = ${frac(v1+" + "+v2,"2")} = <b>${fmt(med,1)}</b>`},
+
+   {sym:"Mo",name:"Moda",
+    f:`Mo = valor con mayor fᵢ`,
+    s:`fᵢ máx = ${md.multi?"varios valores empatan":md.count+" en el valor "+md.v} → Mo = <b>${md.multi?"—":md.v}</b>`},
+
+   {sym:"R",name:"Rango",
+    f:`R = x<sub>máx</sub> − x<sub>mín</sub>`,
+    s:`= ${max} − ${min} = <b>${rng}</b>`},
+
+   {sym:"σ²",name:"Varianza (poblacional)",
+    f:`σ² = ${frac("Σ(xᵢ − x̄)²","n")}`,
+    s:`= ${frac(fmt(ss,2),n)} = <b>${fmt(varr)}</b>`},
+
+   {sym:"σ",name:"Desviación estándar",
+    f:`σ = ${sqrt("σ²")}`,
+    s:`= ${sqrt(fmt(varr))} = <b>${fmt(std)}</b>`},
+
+   {sym:"CV",name:"Coeficiente de variación",
+    f:`CV = ${frac("σ","x̄")} × 100`,
+    s:`= ${frac(fmt(std),fmt(mean))} × 100 = <b>${fmt(cv,1)}%</b>`}
+  ];
+  const wrap=document.getElementById("derivs");
+  wrap.innerHTML=cards.map(c=>`
+    <div class="deriv">
+      <div class="dh"><span class="sym">${c.sym}</span>${c.name}</div>
+      <div class="dformula">${c.f}</div>
+      <div class="dsub">${c.s}</div>
+    </div>`).join("")+
+   `<div class="dnote">Σxᵢ es la suma de las ${n} respuestas y Σ(xᵢ − x̄)² la suma de desviaciones al cuadrado.
+    Aquí se usan fórmulas <b>poblacionales</b> (÷ n) por tratarse de estadística descriptiva sobre las respuestas observadas;
+    la versión <b>muestral</b> dividiría entre (n − 1): s² = Σ(xᵢ − x̄)² / ${n-1}.</div>`;
+}
+varsel.addEventListener("change",renderSim);
+
+function renderCV(){
+  const rows=VARS.map(v=>({nm:v.short,cv:S.cv(col(v.i))})).sort((a,b)=>b.cv-a.cv);
+  const max=Math.max(...rows.map(r=>r.cv));
+  const list=document.getElementById("cvlist");list.innerHTML="";
+  rows.forEach(r=>{
+    const cls=r.cv>=40?"hi":r.cv>=33?"mid":"lo";
+    const el=document.createElement("div");el.className="cvbar "+cls;
+    el.innerHTML=`<span class="nm">${r.nm}</span>
+      <span class="cvtrack"><span class="cvfill" style="width:0%"></span></span>
+      <span class="pct">${fmt(r.cv,1)}%</span>`;
+    list.appendChild(el);
+    requestAnimationFrame(()=>el.querySelector(".cvfill").style.width=(r.cv/max*100)+"%");
+  });
+}
+renderSim();renderCV();
+
+/* ---- laboratorio del promedio sesgado ---- */
+const BASE=[8,10,10,12,13,14,15,16];
+const beam=document.getElementById("beam");
+function drawBeam(outlier){
+  const data=[...BASE,outlier];
+  const mean=S.mean(data),med=S.median(data);
+  const W=900,H=210,pad=54,axУ=132;
+  const lo=0,hi=Math.max(90,outlier+8);
+  const x=v=>pad+(v-lo)/(hi-lo)*(W-2*pad);
+  let s=`<line x1="${pad}" y1="${axУ}" x2="${W-pad}" y2="${axУ}" stroke="#12233F" stroke-width="2"/>`;
+  for(let t=0;t<=hi;t+=10){const xt=x(t);
+    s+=`<line x1="${xt}" y1="${axУ-5}" x2="${xt}" y2="${axУ+5}" stroke="#12233F" stroke-width="1.5"/>
+        <text x="${xt}" y="${axУ+20}" font-size="11" fill="#8A93A0" text-anchor="middle" font-family="IBM Plex Mono">${t}</text>`;}
+  // puntos
+  data.forEach(v=>{const isOut=v===outlier&&v>16;
+    s+=`<circle cx="${x(v)}" cy="${axУ}" r="${isOut?9:6}" fill="${isOut?'#C8102E':'#12233F'}" opacity="${isOut?1:.85}"/>`;});
+  if(outlier>16)s+=`<text x="${x(outlier)}" y="${axУ-16}" font-size="13" font-weight="700" fill="#C8102E" text-anchor="middle" font-family="Space Grotesk">${outlier}!</text>`;
+  // media (ámbar) y mediana (carmín) marcadores
+  s+=`<g>
+    <line x1="${x(mean)}" y1="${axУ-46}" x2="${x(mean)}" y2="${axУ}" stroke="#D9922F" stroke-width="2.5"/>
+    <polygon points="${x(mean)-6},${axУ} ${x(mean)+6},${axУ} ${x(mean)},${axУ-10}" fill="#D9922F"/>
+    <text x="${x(mean)}" y="${axУ-52}" font-size="12" fill="#D9922F" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600">Media ${fmt(mean,1)}</text>
+  </g>
+  <g>
+    <line x1="${x(med)}" y1="${axУ+30}" x2="${x(med)}" y2="${axУ}" stroke="#C8102E" stroke-width="2.5"/>
+    <text x="${x(med)}" y="${axУ+52}" font-size="12" fill="#C8102E" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600">Mediana ${fmt(med,1)}</text>
+  </g>`;
+  beam.innerHTML=s;
+  document.getElementById("outval").textContent=outlier;
+  const gap=(mean-med);
+  document.getElementById("gap").textContent=`Brecha media − mediana: ${fmt(gap,1)} min`;
+}
+const outlier=document.getElementById("outlier");
+outlier.addEventListener("input",()=>drawBeam(+outlier.value));
+drawBeam(82);
+
+/* ============ MÓDULO 3 ============ */
+let fmode="disc";
+const fvarsel=document.getElementById("fvarsel");
+function fillFvar(){
+  fvarsel.innerHTML="";
+  if(fmode==="disc"){
+    VARS.forEach(v=>{const o=document.createElement("option");o.value=v.i;o.textContent=v.short;fvarsel.appendChild(o);});
+    fvarsel.value=2;
+  } else {
+    const o=document.createElement("option");o.value="idx";o.textContent="Índice global de satisfacción (compuesto)";fvarsel.appendChild(o);
+  }
+}
+document.querySelectorAll("[data-fm]").forEach(p=>p.addEventListener("click",()=>{
+  document.querySelectorAll("[data-fm]").forEach(x=>x.setAttribute("aria-pressed",x===p));
+  fmode=p.dataset.fm;fillFvar();renderFreq();
+}));
+fvarsel.addEventListener("change",renderFreq);
+
+function compositeIndex(){return RAW.map(r=>r[2].reduce((s,x)=>s+x,0)/7);}
+
+function renderFreq(){
+  const steps=document.getElementById("fsteps");
+  const tbl=document.getElementById("ftable");
+  const cap=document.getElementById("fcap");
+  if(fmode==="disc"){
+    const k=+fvarsel.value,a=col(k),n=a.length;
+    const c={};a.forEach(x=>c[x]=(c[x]||0)+1);
+    const keys=[1,2,3,4,5];
+    steps.innerHTML=`
+      <div class="step on"><h4>Paso 1 · Naturaleza</h4><div class="calc">Variable discreta (escala 1–5) con <b>pocos valores</b> → se tabula <b>valor por valor</b>, sin agrupar.</div></div>
+      <div class="step on"><h4>Paso 2 · Conteo</h4><div class="calc">Se cuenta la frecuencia absoluta fᵢ de cada categoría sobre <b>n = ${n}</b> respuestas.</div></div>
+      <div class="step on"><h4>Paso 3 · Frecuencias derivadas</h4><div class="calc">hᵢ = fᵢ / n · %ᵢ = hᵢ×100 · acumuladas Fᵢ y Hᵢ sumando de arriba hacia abajo.</div></div>`;
+    let Fi=0,rows="";
+    keys.forEach(v=>{const fi=c[v]||0;Fi+=fi;const hi=fi/n;
+      rows+=`<tr><td>${v}</td><td>${fi}</td><td>${fmt(hi,4)}</td><td>${fmt(hi*100,1)}%</td><td>${Fi}</td><td>${fmt(Fi/n*100,1)}%</td></tr>`;});
+    rows+=`<tr class="total"><td>Total</td><td>${n}</td><td>1.0000</td><td>100.0%</td><td>${n}</td><td>100.0%</td></tr>`;
+    tbl.innerHTML=`<table class="freq"><thead><tr><th>Valor</th><th>fᵢ</th><th>hᵢ</th><th>%</th><th>Fᵢ</th><th>Hᵢ %</th></tr></thead><tbody>${rows}</tbody></table>`;
+    cap.textContent=`Tabla 1. Distribución de frecuencias — ${VARS.find(v=>v.i===k).q}, Cuenca 2026 (n=${n}). Fuente: Encuesta de transporte público.`;
+  } else {
+    const a=compositeIndex(),n=a.length;
+    const min=Math.min(...a),max=Math.max(...a),R=max-min;
+    const kf=1+3.322*Math.log10(n),K=Math.ceil(kf),amp=R/K;
+    steps.innerHTML=`
+      <div class="step on"><h4>Paso 1 · Rango</h4><div class="calc">R = máx − mín = ${fmt(max,3)} − ${fmt(min,3)} = <b>${fmt(R,3)}</b></div></div>
+      <div class="step on"><h4>Paso 2 · N.º de clases (Sturges)</h4><div class="calc">k = 1 + 3,322·log(${n}) = 1 + 3,322·${fmt(Math.log10(n),3)} = ${fmt(kf,3)} → <b>k = ${K}</b></div></div>
+      <div class="step on"><h4>Paso 3 · Amplitud</h4><div class="calc">A = R / k = ${fmt(R,3)} / ${K} = <b>${fmt(amp,4)}</b></div></div>
+      <div class="step on"><h4>Paso 4 · Intervalos, marcas de clase y frecuencias</h4><div class="calc">Se construyen ${K} intervalos [límite inferior, superior) con su marca de clase (punto medio).</div></div>`;
+    let Fi=0,rows="";
+    for(let j=0;j<K;j++){
+      const lo=min+amp*j,hi=min+amp*(j+1),mc=(lo+hi)/2;
+      const fi=a.filter(x=> j<K-1 ? (x>=lo&&x<hi) : (x>=lo&&x<=hi)).length;
+      Fi+=fi;const h=fi/n;
+      const br=j<K-1?")":"]";
+      rows+=`<tr><td>[${fmt(lo,2)}, ${fmt(hi,2)}${br}</td><td>${fmt(mc,3)}</td><td>${fi}</td><td>${fmt(h,4)}</td><td>${fmt(h*100,1)}%</td><td>${Fi}</td></tr>`;
+    }
+    rows+=`<tr class="total"><td>Total</td><td>—</td><td>${n}</td><td>1.0000</td><td>100.0%</td><td>${n}</td></tr>`;
+    tbl.innerHTML=`<table class="freq"><thead><tr><th>Intervalo</th><th>Marca xᵢ</th><th>fᵢ</th><th>hᵢ</th><th>%</th><th>Fᵢ</th></tr></thead><tbody>${rows}</tbody></table>`;
+    cap.textContent=`Tabla 2. Distribución agrupada — Índice global de satisfacción del servicio de transporte, Cuenca 2026 (n=${n}). Intervalos por regla de Sturges. Fuente: Encuesta de transporte público.`;
+  }
+}
+fillFvar();renderFreq();
+
+/* ============ MÓDULO 4 ============ */
+const gsel=document.getElementById("gsel");
+const GVARS=[
+ {v:"freq",t:"Frecuencia de uso (cualitativa ordinal)",kind:"cual"},
+ {v:"medio",t:"Medio de transporte (cualitativa nominal)",kind:"cual"},
+ {v:"idx",t:"Índice de satisfacción (cuantitativa continua)",kind:"cuant"},
+ ...VARS.map(x=>({v:"n"+x.i,t:x.short+" (cuantitativa 1–5)",kind:"cuant"}))
+];
+GVARS.forEach(g=>{const o=document.createElement("option");o.value=g.v;o.textContent=g.t;gsel.appendChild(o);});
+const PAL=["#12233F","#5C93C7","#5CA588","#D9922F","#C8102E"];
+
+function freqCounts(){const c={};RAW.forEach(r=>c[r[0]]=(c[r[0]]||0)+1);
+  return [["D","F","O","R"].map(k=>({l:FREQ[k],n:c[k]||0}))][0];}
+function medioCounts(){const c={};RAW.forEach(r=>r[1].forEach(m=>c[m]=(c[m]||0)+1));
+  return Object.keys(MED).map(k=>({l:MED[k].split(" ")[0],n:c[k]||0}));}
+
+function drawBars(data,unit){
+  const W=720,H=340,pad=52,base=H-58,top=30;
+  const max=Math.max(...data.map(d=>d.n)),bw=(W-2*pad)/data.length*.62,gap=(W-2*pad)/data.length;
+  let s="";
+  for(let g=0;g<=4;g++){const y=base-(base-top)*g/4,val=Math.round(max*g/4);
+    s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#E4E6E0"/>
+        <text x="${pad-8}" y="${y+4}" font-size="11" fill="#8A93A0" text-anchor="end" font-family="IBM Plex Mono">${val}</text>`;}
+  data.forEach((d,i)=>{const h=(d.n/max)*(base-top),xx=pad+gap*i+(gap-bw)/2;
+    s+=`<rect x="${xx}" y="${base-h}" width="${bw}" height="${h}" rx="3" fill="${PAL[i%PAL.length]}"/>
+        <text x="${xx+bw/2}" y="${base-h-7}" font-size="12" fill="#12233F" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600">${d.n}</text>
+        <text x="${xx+bw/2}" y="${base+18}" font-size="11" fill="#5A6472" text-anchor="middle">${d.l}</text>`;});
+  s+=`<line x1="${pad}" y1="${base}" x2="${W-pad}" y2="${base}" stroke="#12233F" stroke-width="1.5"/>
+      <text x="${W-pad}" y="${H-8}" font-size="11" fill="#8A93A0" text-anchor="end" font-family="IBM Plex Mono">${unit}</text>`;
+  return s;
+}
+function drawPie(data){
+  const cx=200,cy=170,r=118,total=data.reduce((s,d)=>s+d.n,0);let ang=-Math.PI/2,s="";
+  data.forEach((d,i)=>{const a2=ang+d.n/total*2*Math.PI;
+    const x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    const large=(a2-ang)>Math.PI?1:0;
+    s+=`<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${PAL[i%PAL.length]}" stroke="#FBFCFA" stroke-width="2"/>`;
+    const mid=(ang+a2)/2,lx=cx+r*.62*Math.cos(mid),ly=cy+r*.62*Math.sin(mid);
+    s+=`<text x="${lx}" y="${ly}" font-size="12" fill="#fff" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600">${Math.round(d.n/total*100)}%</text>`;
+    ang=a2;});
+  data.forEach((d,i)=>{const y=64+i*26;
+    s+=`<rect x="400" y="${y-11}" width="13" height="13" rx="3" fill="${PAL[i%PAL.length]}"/>
+        <text x="422" y="${y}" font-size="13" fill="#12233F" font-family="IBM Plex Sans">${d.l} · ${d.n}</text>`;});
+  return s;
+}
+function drawHist(arr){
+  const W=720,H=340,pad=52,base=H-58,top=30;
+  const n=arr.length,min=Math.min(...arr),max=Math.max(...arr),R=max-min;
+  const K=Math.ceil(1+3.322*Math.log10(n)),amp=R/K;
+  const bins=[];for(let j=0;j<K;j++){const lo=min+amp*j,hi=min+amp*(j+1);
+    bins.push({lo,hi,n:arr.filter(x=>j<K-1?(x>=lo&&x<hi):(x>=lo&&x<=hi)).length});}
+  const maxf=Math.max(...bins.map(b=>b.n)),bw=(W-2*pad)/K;
+  let s="";
+  for(let g=0;g<=4;g++){const y=base-(base-top)*g/4;
+    s+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#E4E6E0"/>
+        <text x="${pad-8}" y="${y+4}" font-size="11" fill="#8A93A0" text-anchor="end" font-family="IBM Plex Mono">${Math.round(maxf*g/4)}</text>`;}
+  const pts=[];
+  bins.forEach((b,i)=>{const h=(b.n/maxf)*(base-top),xx=pad+bw*i;
+    s+=`<rect x="${xx}" y="${base-h}" width="${bw-1}" height="${h}" fill="#5CA588" opacity=".85"/>`;
+    pts.push([xx+bw/2,base-h]);
+    if(i%2===0)s+=`<text x="${xx}" y="${base+16}" font-size="9" fill="#5A6472" text-anchor="middle" font-family="IBM Plex Mono">${fmt(b.lo,1)}</text>`;});
+  // polígono de frecuencias
+  s+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="#12233F" stroke-width="2"/>`;
+  pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#12233F"/>`);
+  s+=`<line x1="${pad}" y1="${base}" x2="${W-pad}" y2="${base}" stroke="#12233F" stroke-width="1.5"/>
+      <text x="${pad}" y="20" font-size="12" fill="#8A93A0" font-family="IBM Plex Mono">frecuencia · histograma + polígono (Sturges k=${K})</text>`;
+  return s;
+}
+function renderChart(){
+  const v=gsel.value,g=GVARS.find(x=>x.v===v),sug=document.getElementById("gsuggest"),svg=document.getElementById("gchart");
+  if(v==="freq"){sug.innerHTML="Variable <b>cualitativa ordinal</b> → gráfico de <b>barras</b> (mantiene el orden de las categorías).";
+    svg.innerHTML=drawBars(freqCounts(),"n.º de respuestas");}
+  else if(v==="medio"){sug.innerHTML="Variable <b>cualitativa nominal</b> → gráfico <b>circular</b> para la composición porcentual del todo.";
+    svg.innerHTML=drawPie(medioCounts());}
+  else if(v==="idx"){sug.innerHTML="Variable <b>cuantitativa continua</b> → <b>histograma</b> con barras contiguas y <b>polígono de frecuencias</b> para ver la forma de la distribución.";
+    svg.innerHTML=drawHist(compositeIndex());}
+  else {const k=+v.slice(1);sug.innerHTML="Variable <b>cuantitativa</b> (1–5) → puede leerse como distribución; aquí en barras por valor.";
+    const c={};col(k).forEach(x=>c[x]=(c[x]||0)+1);
+    svg.innerHTML=drawBars([1,2,3,4,5].map(x=>({l:x,n:c[x]||0})),"n.º de respuestas");}
+}
+gsel.addEventListener("change",renderChart);renderChart();
+
+/* ---- ética visual ---- */
+const E=[{l:"Seguridad",v:S.mean(col(2))},{l:"Amabilidad",v:S.mean(col(3))},{l:"Calidad-precio",v:S.mean(col(6))}];
+function ethicsSvg(id,{trunc,d3}){
+  const W=340,H=260,pad=40,base=H-46,top=26;
+  const yMin=trunc?2.4:0,yMax=3.3;
+  const y=v=>base-(v-yMin)/(yMax-yMin)*(base-top);
+  const gap=(W-2*pad)/E.length,bw=gap*.5;
+  let s="";
+  const ticks=trunc?[2.4,2.6,2.8,3.0,3.2]:[0,1,2,3];
+  ticks.forEach(t=>{const yy=y(t);
+    s+=`<line x1="${pad}" y1="${yy}" x2="${W-pad}" y2="${yy}" stroke="#E4E6E0"/>
+        <text x="${pad-6}" y="${yy+4}" font-size="10" fill="#8A93A0" text-anchor="end" font-family="IBM Plex Mono">${fmt(t,1)}</text>`;});
+  E.forEach((d,i)=>{const xx=pad+gap*i+(gap-bw)/2,yy=y(d.v),h=base-yy;
+    if(d3){
+      const dx=8,dy=-6;
+      s+=`<polygon points="${xx},${yy} ${xx+dx},${yy+dy} ${xx+bw+dx},${yy+dy} ${xx+bw},${yy}" fill="#8Fb0d6"/>
+          <polygon points="${xx+bw},${yy} ${xx+bw+dx},${yy+dy} ${xx+bw+dx},${base+dy} ${xx+bw},${base}" fill="#3E6390"/>
+          <rect x="${xx}" y="${yy}" width="${bw}" height="${h}" fill="#5C93C7"/>`;
+    } else {
+      s+=`<rect x="${xx}" y="${yy}" width="${bw}" height="${h}" rx="2" fill="${id==='egood'?'#12233F':'#5C93C7'}"/>`;
+    }
+    s+=`<text x="${xx+bw/2}" y="${yy-8}" font-size="12" fill="#12233F" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600">${fmt(d.v,2)}</text>
+        <text x="${xx+bw/2}" y="${base+16}" font-size="10" fill="#5A6472" text-anchor="middle">${d.l}</text>`;});
+  s+=`<line x1="${pad}" y1="${base}" x2="${W-pad}" y2="${base}" stroke="#12233F" stroke-width="1.5"/>`;
+  return s;
+}
+function renderEthics(){
+  const trunc=document.getElementById("swTrunc").checked,d3=document.getElementById("sw3d").checked;
+  document.getElementById("ebad").innerHTML=ethicsSvg("ebad",{trunc,d3});
+  document.getElementById("egood").innerHTML=ethicsSvg("egood",{trunc:false,d3:false});
+  const notes=[];
+  if(trunc)notes.push("eje truncado en 2,4 → diferencias mínimas parecen enormes");
+  if(d3)notes.push("volumen 3D → distorsiona la altura comparada");
+  document.getElementById("badnote").innerHTML=notes.length
+    ? "⚠ "+notes.join(" · ")+". El dato no cambió; la percepción, sí."
+    : "Sin manipulaciones: por ahora es honesto.";
+}
+document.getElementById("swTrunc").addEventListener("change",renderEthics);
+document.getElementById("sw3d").addEventListener("change",renderEthics);
+renderEthics();
+</script>
+</body>
+</html>
